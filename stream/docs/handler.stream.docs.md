@@ -1168,32 +1168,34 @@ class ChatStreamHandler extends StreamHandler {
 ```typescript
 // Generic stream handler with typed data
 interface TypedStreamHandler<T> {
-  onData(handler: (data: T, chunk: StreamChunk) => void): void;
+    onData(handler: (data: T, chunk: StreamChunk) => void): void;
 }
 
-class GenericStreamHandler<T> extends StreamHandler implements TypedStreamHandler<T> {
-  constructor(
-    config: StreamConfig,
-    private parser: (rawData: string) => T
-  ) {
-    super(config);
-  }
+class GenericStreamHandler<T>
+    extends StreamHandler
+    implements TypedStreamHandler<T>
+{
+    constructor(config: StreamConfig, private parser: (rawData: string) => T) {
+        super(config);
+    }
 
-  onData(handler: (data: T, chunk: StreamChunk) => void): void {
-    this.on('data', (chunk) => {
-      try {
-        const parsedData = this.parser(chunk.data);
-        handler(parsedData, chunk);
-      } catch (error) {
-        this.emit('error', new Error(`Parsing error: ${error.message}`));
-      }
-    });
-  }
+    onData(handler: (data: T, chunk: StreamChunk) => void): void {
+        this.on('data', (chunk) => {
+            try {
+                const parsedData = this.parser(chunk.data);
+                handler(parsedData, chunk);
+            } catch (error) {
+                this.emit(
+                    'error',
+                    new Error(`Parsing error: ${error.message}`)
+                );
+            }
+        });
+    }
 }
 
 // Usage
-const jsonStream = new GenericStreamHandler<any>(
-  { url: 'https://api.example.com/json-stream
+const jsonStream = new GenericStreamHandler<any>();
 ```
 
 # Need to Continue Documentation!
